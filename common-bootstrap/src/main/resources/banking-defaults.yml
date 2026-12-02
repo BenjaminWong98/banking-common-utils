@@ -1,0 +1,70 @@
+# Benjamin Wong Banking Ecosystem Defaults - 2026
+
+server:
+  shutdown: graceful
+
+spring:
+  threads:
+    virtual:
+      enabled: true
+
+  jackson:
+    date-format: yyyy-MM-dd'T'HH:mm:ss.SSSZ
+    time-zone: UTC
+
+  codec:
+    log-request-details: true
+
+management:
+  tracing:
+    sampling:
+      probability: 1.0
+
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+
+  metrics:
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+
+logging:
+  pattern:
+    level: "%5p [${spring.application.name:},%X{traceId:-},%X{spanId:-}]"
+
+  level:
+    reactor.netty.http.client.HttpClient: DEBUG
+    org.springframework.web.reactive.function.client.ExchangeFunctions: TRACE
+
+resilience4j:
+
+  circuitbreaker:
+    configs:
+      default:
+        register-health-indicator: true
+        sliding-window-size: 10
+        minimum-number-of-calls: 5
+        permitted-number-of-calls-in-half-open-state: 3
+        wait-duration-in-open-state: 30s
+        failure-rate-threshold: 50
+        event-consumer-buffer-size: 10
+        slow-call-duration-threshold: 2000ms
+        slow-call-rate-threshold: 50
+
+    instances:
+      PAYMENT-SERVICE:
+        base-config: default
+        wait-duration-in-open-state: 60s
+
+  retry:
+    configs:
+      default:
+        max-attempts: 3
+        wait-duration: 1s
+
+        retry-exceptions:
+          - java.util.concurrent.TimeoutException
+          - org.springframework.web.reactive.function.client.WebClientResponseException$BadGateway
+          - org.springframework.web.reactive.function.client.WebClientResponseException$ServiceUnavailable
