@@ -1,0 +1,12 @@
+spring:
+  reactor:
+    context-propagation: auto
+management:
+  tracing:
+    sampling:
+      probability: 1.0
+    propagation:
+      type: w3c
+logging:
+  pattern:
+    correlation: '[traceId=%X{traceId:-},spanId=%X{spanId:-}] '

@@ -21,8 +21,8 @@
     <module>common-core</module>
     <module>common-observability</module>
     <module>common-resilience</module>
-    <module>common-web</module>
-    <module>common-bootstrap</module>
+    <module>common-response-webflux</module>
+    <module>common-webflux</module>
   </modules>
 
 </project>

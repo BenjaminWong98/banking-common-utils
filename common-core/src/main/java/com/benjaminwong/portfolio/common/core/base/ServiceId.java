@@ -14,8 +14,6 @@ public enum ServiceId {
     USER_SERVICE("user-service"),
     ACCOUNT_SERVICE("account-service"),
     PAYMENT_SERVICE("payment-service"),
-    API_GATEWAY("gateway-service"),
-
     // Fallback for unrecognized services or local development
     UNKNOWN_SERVICE("unknown");
 

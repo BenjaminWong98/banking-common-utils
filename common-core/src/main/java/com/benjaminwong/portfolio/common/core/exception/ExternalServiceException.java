@@ -18,10 +18,10 @@ public class ExternalServiceException extends BaseException {
 
     /**
      * Constructor for third-party or external integrations
-     * Defaults ServiceId to API_GATEWAY or a generic EXTERNAL type
+     * The downstream service may not have a banking service ID.
      */
     public ExternalServiceException(String serviceName, String code, String message) {
-        super(ServiceId.API_GATEWAY, code, message); // Mapping unknown externals to Gateway context
+        super(ServiceId.UNKNOWN_SERVICE, code, message);
         this.serviceName = serviceName;
     }
 }

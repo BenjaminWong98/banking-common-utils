@@ -4,6 +4,7 @@ import java.time.Instant;
 
 public record ApiResponse<T>(
         Instant timestamp,
+        String serviceId,
         String traceId,
         String spanId,
         String code,
@@ -13,6 +14,7 @@ public record ApiResponse<T>(
 ) {
 
     public static <T> ApiResponse<T> success(
+            String serviceId,
             String traceId,
             String spanId,
             String code,
@@ -22,6 +24,7 @@ public record ApiResponse<T>(
     ) {
         return new ApiResponse<>(
                 Instant.now(),
+                serviceId,
                 traceId,
                 spanId,
                 code,
@@ -32,6 +35,7 @@ public record ApiResponse<T>(
     }
 
     public static <T> ApiResponse<T> error(
+            String serviceId,
             String traceId,
             String spanId,
             String code,
@@ -41,6 +45,7 @@ public record ApiResponse<T>(
     ) {
         return new ApiResponse<>(
                 Instant.now(),
+                serviceId,
                 traceId,
                 spanId,
                 code,

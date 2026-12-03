@@ -1,0 +1,6 @@
+banking:
+  response:
+    success-code: B-0000
+    success-message: Operation successful
+    internal-error-code: B-9999
+    internal-error-message: An unexpected system error occurred

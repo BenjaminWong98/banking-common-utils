@@ -1,0 +1,10 @@
+spring:
+  http:
+    codecs:
+      max-in-memory-size: 256KB
+    clients:
+      connect-timeout: 2s
+      read-timeout: 5s
+banking:
+  webflux:
+    transport-retry-enabled: false

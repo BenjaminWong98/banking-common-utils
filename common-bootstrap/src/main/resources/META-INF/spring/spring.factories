@@ -1,5 +1,0 @@
-org.springframework.boot.context.config.ConfigDataLocationResolver=\
-com.benjaminwong.portfolio.common.bootstrap.BankingConfigDataResolver
-
-org.springframework.boot.context.config.ConfigDataLoader=\
-com.benjaminwong.portfolio.common.bootstrap.BankingConfigDataLoader
