@@ -17,14 +17,14 @@ final class ApiEnvelope {
     }
 
     ApiResponse<?> success(ServerWebExchange exchange, Object body) {
-        var ids = tracing.get();
+        var ids = tracing.get(exchange);
         return ApiResponse.success(serviceId, ids.traceId(), ids.spanId(),
                 environment.getRequiredProperty("banking.response.success-code"),
                 environment.getRequiredProperty("banking.response.success-message"), path(exchange), body);
     }
 
     ApiResponse<?> error(ServerWebExchange exchange, String code, String message) {
-        var ids = tracing.get();
+        var ids = tracing.get(exchange);
         return ApiResponse.error(serviceId, ids.traceId(), ids.spanId(), code, message, path(exchange), null);
     }
 

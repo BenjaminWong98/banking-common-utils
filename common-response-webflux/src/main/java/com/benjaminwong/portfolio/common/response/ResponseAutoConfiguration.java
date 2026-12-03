@@ -1,6 +1,7 @@
 package com.benjaminwong.portfolio.common.response;
 
 import io.micrometer.tracing.Tracer;
+import io.micrometer.tracing.handler.TracingObservationHandler;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
@@ -14,10 +15,11 @@ import org.springframework.core.env.Environment;
 import org.springframework.core.io.support.EncodedResource;
 import org.springframework.core.io.support.PropertySourceFactory;
 import org.springframework.http.codec.ServerCodecConfigurer;
+import org.springframework.http.server.reactive.observation.ServerRequestObservationContext;
 import org.springframework.web.reactive.accept.RequestedContentTypeResolver;
+import org.springframework.web.server.ServerWebExchange;
 
 import java.io.IOException;
-import java.util.function.Supplier;
 
 @AutoConfiguration
 @ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.REACTIVE)
@@ -25,7 +27,7 @@ import java.util.function.Supplier;
 public class ResponseAutoConfiguration {
     @Bean
     ApiEnvelope apiEnvelope(Environment environment, ObjectProvider<SpanIdsProvider> tracing) {
-        return new ApiEnvelope(environment, tracing.getIfAvailable(() -> () -> new SpanIds(null, null)));
+        return new ApiEnvelope(environment, tracing.getIfAvailable(() -> exchange -> new SpanIds(null, null)));
     }
 
     @Bean
@@ -40,18 +42,25 @@ public class ResponseAutoConfiguration {
     }
 
     record SpanIds(String traceId, String spanId) {}
-    interface SpanIdsProvider extends Supplier<SpanIds> {}
+    interface SpanIdsProvider {
+        SpanIds get(ServerWebExchange exchange);
+    }
 
     @Configuration(proxyBeanMethods = false)
     @ConditionalOnClass(name = "io.micrometer.tracing.Tracer")
     static class TracingConfiguration {
         @Bean
         SpanIdsProvider responseSpanIds(ObjectProvider<Tracer> tracers) {
-            return () -> {
-                Tracer tracer = tracers.getIfAvailable();
-                var span = tracer == null ? null : tracer.currentSpan();
-                return span == null ? new SpanIds(null, null)
-                        : new SpanIds(span.context().traceId(), span.context().spanId());
+            return exchange -> {
+                // The server observation belongs to the exchange even when its span isn't in thread-local scope.
+                var span = ServerRequestObservationContext.findCurrent(exchange.getAttributes())
+                        .map(observation -> observation.<TracingObservationHandler.TracingContext>get(TracingObservationHandler.TracingContext.class))
+                        .map(TracingObservationHandler.TracingContext::getSpan)
+                        .orElseGet(() -> {
+                            Tracer tracer = tracers.getIfAvailable();
+                            return tracer == null ? null : tracer.currentSpan();
+                        });
+                return span == null ? new SpanIds(null, null) : new SpanIds(span.context().traceId(), span.context().spanId());
             };
         }
     }
