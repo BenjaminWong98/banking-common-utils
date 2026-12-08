@@ -9,6 +9,7 @@ Each feature is opt-in. Add the Maven dependency under `com.benjaminwong.portfol
 | `common-core` | `ApiResponse<T>`, `ServiceId`, and domain error contracts | None |
 | `common-response-webflux` | REST JSON success envelopes and shared error serialization | `banking-response.yaml` |
 | `common-observability` | Micrometer/Brave tracing, W3C propagation, log correlation | `banking-observability.yaml` |
+| `common-logging` | Shared Logback levels, rolling files, and profile-specific console format | `banking-logging.yaml`, `banking-logging-container.yaml` |
 | `common-resilience` | Named reactive circuit breakers, timeouts, and opt-in retries | `banking-resilience.yaml` |
 | `common-webflux` | Boot-managed WebFlux codecs and `WebClient.Builder` settings | `banking-webflux.yaml` |
 
@@ -32,7 +33,16 @@ public Mono<List<UserDto>> listLegacyUsers() {
 
 Inject the Boot-managed `WebClient.Builder` (provided by `common-webflux` or Boot's WebClient starter). The server and client share a trace ID; each span has its own ID. Without an active span, envelope trace fields are `null`. Use Boot's log format or include `%X{traceId}` and `%X{spanId}` in a custom format. Override `management.tracing.sampling.probability` as needed.
 
-The gateway, auth, user, and transaction services use Spring Boot's default Logback configuration. Logs go to the console by default, and `common-observability` supplies the trace and span correlation pattern. The old rolling-file and JSON appenders were removed along with the custom request/response body logging. To enable structured console logging in a deployment profile, set `logging.structured.format.console: ecs` in that profile's YAML. For rolling files, configure `logging.file.name` and `logging.logback.rollingpolicy`.
+## Shared logging
+
+All four services use `common-logging`. On normal startup, it writes readable console logs and a readable rolling file at `logs/<service-name>.log`. The module gets the service name from `spring.application.name` already packaged in each JAR (falling back to `application`), so no logging arguments, VM options, or environment variables are required. The shared defaults are root `INFO`, daily or 25 MB rotation, compressed archives, 14 days of history, and a 1 GB archive cap.
+
+- **User service `local` profile:** The only service-specific example. Its `application-local.yml` reroutes WebClient events to the application category and sets a custom file and archive convention.
+- **Shared `container` profile:** Writes Logstash JSON to stdout and readable rolling files to `/var/log/banking/<service-name>.log`. The services inherit this configuration from `common-logging`. For Kubernetes, activate `container` in the workload arguments, mount a retained PVC per replica at `/var/log/banking`, and collect stdout for Logstash.
+
+`common-observability` supplies trace and span correlation when a span is active. See the [logging guide](logging.md) for override examples and deployment details.
+
+The shared Logback configuration also writes gateway proxy and Boot-managed WebClient events to a separate readable `<service-name>-downstream.log` file by default. Both categories flush immediately and emit tagged JSON on container stdout.
 
 ## Outbound resilience
 
@@ -44,7 +54,9 @@ Configure overrides under `banking.resilience.policies.<name>` and use the same 
 - **Auth:** uses the shared envelope for login and registration. Invalid credentials return HTTP `401` with code `B-1001` and `serviceId: auth-service`.
 - **User and transaction:** the user service decodes wrapped responses from `payment-service`. It opts payment-history lookups into retries and submits payment writes without retries.
 
-The rollout was verified on JDK 21: all four services packaged and 11 tests passed. The checks covered selecting the response module by itself, the `@RawResponse` opt-out, auth responses, gateway error forwarding, tracing propagation, and payment retry behavior. Live SQL Server flows were not exercised.
+The original WebFlux rollout was verified on JDK 21: all four services packaged and 11 tests passed. The checks covered selecting the response module by itself, the `@RawResponse` opt-out, auth responses, gateway error forwarding, trace propagation, and payment retry behavior. Live SQL Server flows were not exercised.
+
+After centralizing the logging defaults, all four services packaged on JDK 21 with tests skipped. Each JAR was checked for its packaged service name and shared logging resources, and the gateway JAR was checked for the optional `local` override.
 
 ## Local build
 

@@ -11,6 +11,7 @@ Each feature is opt-in. A service can use the response format without enabling t
 | `common-core` | The `ApiResponse<T>` record, `ServiceId`, and shared error contracts. Use this alone if you want the response contract without automatic wrapping. |
 | `common-response-webflux` | Wraps ordinary JSON success responses and standardizes API errors. The service that creates the envelope sets `serviceId`. Add `@RawResponse` to a controller method or class to leave its success body unchanged; its errors still use the standard format. |
 | `common-observability` | Adds trace and span IDs to WebFlux logs and propagates W3C trace context across service calls. The trace ID stays the same across services; each span has its own ID. |
+| `common-logging` | Sets overridable Logback defaults for levels, readable rolling files, and Logstash-format console output in containers. See the [logging guide](docs/logging.md). |
 | `common-resilience` | Provides named timeouts, circuit breakers, and opt-in retries for outbound calls. |
 | `common-webflux` | Provides shared WebFlux codec and HTTP client settings through Spring Boot's configured `WebClient.Builder`. |
 

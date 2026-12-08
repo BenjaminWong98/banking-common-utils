@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+    <include resource="org/springframework/boot/logging/logback/defaults.xml"/>
+
+    <springProperty name="BANKING_LOG_SETTINGS" source="banking.logging.internal.settings"/>
+    <springProperty name="BANKING_CONSOLE_FORMAT" source="logging.structured.format.console" defaultValue="text"/>
+    <condition class="ch.qos.logback.core.boolex.PropertyEqualityCondition">
+        <key>BANKING_CONSOLE_FORMAT</key>
+        <value>text</value>
+    </condition>
+    <if>
+        <then><include resource="org/springframework/boot/logging/logback/console-appender.xml"/></then>
+        <else><include resource="org/springframework/boot/logging/logback/structured-console-appender.xml"/></else>
+    </if>
+
+    <appender name="ROUTING" class="com.benjaminwong.portfolio.common.logging.CategoryAppender">
+        <settings>${BANKING_LOG_SETTINGS}</settings>
+        <charset>${FILE_LOG_CHARSET}</charset>
+        <appender-ref ref="CONSOLE"/>
+    </appender>
+    <root level="INFO"><appender-ref ref="ROUTING"/></root>
+</configuration>

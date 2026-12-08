@@ -1,0 +1,25 @@
+logging:
+  config: classpath:banking-logback-spring.xml
+  level:
+    root: INFO
+  file:
+    name: '${banking.logging.directory}/${spring.application.name:application}.log'
+  pattern:
+    file: '%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%thread] %X{traceId:-} %X{spanId:-} %logger{36} %kvp - %msg%n%ex'
+    console: '%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%thread] %X{traceId:-} %X{spanId:-} %logger{36} %kvp - %msg%n%ex'
+  logback:
+    rollingpolicy:
+      max-file-size: 25MB
+      max-history: 14
+      total-size-cap: 1GB
+
+banking:
+  logging:
+    directory: logs
+    routes:
+      '[banking.http.downstream]': downstream
+      '[banking.http.downstream.webclient]': downstream
+    downstream:
+      enabled: true
+      web-client-logger: banking.http.downstream.webclient
+      gateway-logger: banking.http.downstream.gateway

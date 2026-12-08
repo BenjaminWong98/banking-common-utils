@@ -1,0 +1,15 @@
+spring:
+  main:
+    banner-mode: 'off'
+
+banking:
+  logging:
+    directory: /var/log/banking
+
+logging:
+  structured:
+    format:
+      console: logstash
+    json:
+      add:
+        service: '${spring.application.name:application}'

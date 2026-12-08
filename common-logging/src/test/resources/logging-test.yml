@@ -1,0 +1,23 @@
+spring:
+  application:
+    name: logging-test
+  main:
+    banner-mode: 'off'
+---
+spring:
+  config:
+    activate:
+      on-profile: container
+logging:
+  level:
+    root: WARN
+    com.benjaminwong.portfolio.common.logging: DEBUG
+    banking.http.downstream.webclient: INFO
+  logback:
+    rollingpolicy:
+      max-history: 7
+banking:
+  logging:
+    routes:
+      '[banking.http.downstream.webclient]': application
+      '[banking.redis]': redis
