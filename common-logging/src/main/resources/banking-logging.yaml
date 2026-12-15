@@ -5,8 +5,8 @@ logging:
   file:
     name: '${banking.logging.directory}/${spring.application.name:application}.log'
   pattern:
-    file: '%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%thread] %X{traceId:-} %X{spanId:-} %logger{36} %kvp - %msg%n%ex'
-    console: '%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%thread] %X{traceId:-} %X{spanId:-} %logger{36} %kvp - %msg%n%ex'
+    file: '%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%thread] [traceId=%X{traceId:-} spanId=%X{spanId:-}] %logger{36} %kvp - %msg%n%ex'
+    console: '%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%thread] [traceId=%X{traceId:-} spanId=%X{spanId:-}] %logger{36} %kvp - %msg%n%ex'
   logback:
     rollingpolicy:
       max-file-size: 25MB

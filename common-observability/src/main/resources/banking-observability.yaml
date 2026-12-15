@@ -9,4 +9,4 @@ management:
       type: w3c
 logging:
   pattern:
-    correlation: '[traceId=%X{traceId:-},spanId=%X{spanId:-}] '
+    correlation: '[traceId=%X{traceId:-} spanId=%X{spanId:-}] '
