@@ -36,4 +36,14 @@
             <scope>test</scope>
         </dependency>
     </dependencies>
+
+    <!-- GitHub Packages Publishing -->
+    <distributionManagement>
+        <repository>
+            <id>github</id>
+            <name>GitHub Packages</name>
+            <url>https://maven.pkg.github.com/BenjaminWong98/banking-common-utils</url>
+        </repository>
+    </distributionManagement>
+
 </project>
