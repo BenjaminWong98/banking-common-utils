@@ -50,11 +50,6 @@ jobs:
                 <password>${{ secrets.GITHUB_TOKEN }}</password>
               </server>
               <server>
-                <id>github-dependencies-bom</id>
-                <username>${{ github.actor }}</username>
-                <password>${{ secrets.GITHUB_TOKEN }}</password>
-              </server>
-              <server>
                 <id>github-models</id>
                 <username>${{ github.actor }}</username>
                 <password>${{ secrets.GITHUB_TOKEN }}</password>
@@ -143,11 +138,6 @@ jobs:
               </server>
               <server>
                 <id>github-parent-pom</id>
-                <username>${{ github.actor }}</username>
-                <password>${{ secrets.GITHUB_TOKEN }}</password>
-              </server>
-              <server>
-                <id>github-dependencies-bom</id>
                 <username>${{ github.actor }}</username>
                 <password>${{ secrets.GITHUB_TOKEN }}</password>
               </server>
@@ -264,11 +254,6 @@ jobs:
               </server>
               <server>
                 <id>github-parent-pom</id>
-                <username>${{ github.actor }}</username>
-                <password>${{ secrets.GITHUB_TOKEN }}</password>
-              </server>
-              <server>
-                <id>github-dependencies-bom</id>
                 <username>${{ github.actor }}</username>
                 <password>${{ secrets.GITHUB_TOKEN }}</password>
               </server>
